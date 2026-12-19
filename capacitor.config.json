@@ -1,7 +1,7 @@
 {
   "appId": "com.example.amblyopia",
   "appName": "奇幻视界Pro",
-  "webDir": "www",
+  "webDir": ".",
   "android": {
     "allowMixedContent": false
   }
