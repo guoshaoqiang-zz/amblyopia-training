@@ -1,0 +1,2112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>奇幻视界 Pro - 儿童弱视训练与劳逸结合护眼系统 (v5)</title>
+    <style>
+        :root {
+            --primary: #FF6B6B;
+            --secondary: #4ECDC4;
+            --accent: #FFE66D;
+            --dark: #1E272E;
+            --panel: #253341;
+            --light: #F7FFF7;
+            --success: #2ECC71;
+            --danger: #FF5252;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+        html, body {
+            width: 100%;
+            height: 100%;
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: #121820;
+            color: var(--light);
+            overflow: hidden;
+        }
+        .app-shell {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            height: 100%;
+        }
+        /* 顶部导航栏 */
+        header {
+            background: #1e272e;
+            padding: 8px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid var(--secondary);
+            z-index: 20;
+            flex-wrap: wrap;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 1.15rem;
+            font-weight: bold;
+            color: var(--accent);
+            white-space: nowrap;
+        }
+        .mode-tabs {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            background: #34495e;
+            color: #fff;
+            border: 2px solid transparent;
+            padding: 6px 11px;
+            border-radius: 18px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.82rem;
+            transition: all 0.15s;
+            white-space: nowrap;
+        }
+        .tab-btn:hover {
+            background: #3d566e;
+        }
+        .tab-btn.active {
+            background: var(--primary);
+            border-color: var(--accent);
+            transform: scale(1.04);
+        }
+        .stats-bar {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            font-size: 0.86rem;
+            background: rgba(0,0,0,0.35);
+            padding: 5px 12px;
+            border-radius: 15px;
+            flex-wrap: wrap;
+        }
+        .stat-item span {
+            color: var(--accent);
+            font-weight: bold;
+            font-size: 1rem;
+        }
+        .stat-item.warning span {
+            color: var(--danger);
+            animation: pulseText 1s infinite;
+        }
+        @keyframes pulseText {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.45; }
+        }
+        .btn-checkin-modal {
+            background: var(--accent);
+            color: #1a1a2e;
+            border: none;
+            padding: 5px 11px;
+            border-radius: 14px;
+            font-weight: bold;
+            font-size: 0.82rem;
+            cursor: pointer;
+        }
+
+        /* 主布局 */
+        .main-container {
+            display: flex;
+            flex: 1;
+            min-height: 0;
+            position: relative;
+            overflow: hidden;
+        }
+        .canvas-wrap {
+            flex: 1;
+            min-width: 280px;
+            min-height: 260px;
+            position: relative;
+            background: #000;
+            overflow: hidden;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            cursor: crosshair;
+            touch-action: none;
+        }
+
+        /* 浮动提示层 */
+        .hud-overlay {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(0, 0, 0, 0.72);
+            padding: 8px 12px;
+            border-radius: 10px;
+            border-left: 4px solid var(--accent);
+            pointer-events: none;
+            max-width: 340px;
+            z-index: 5;
+        }
+        .hud-title {
+            font-size: 0.9rem;
+            color: var(--accent);
+            font-weight: bold;
+            margin-bottom: 3px;
+        }
+        .hud-desc {
+            font-size: 0.78rem;
+            color: #e0e0e0;
+            line-height: 1.35;
+        }
+
+        /* 底部本轮进度条浮动条 */
+        .goal-banner {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            background: rgba(0, 0, 0, 0.74);
+            padding: 6px 12px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.78rem;
+            pointer-events: none;
+            z-index: 5;
+            flex-wrap: wrap;
+        }
+        .progress-track {
+            width: 100px;
+            height: 8px;
+            background: #34495e;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4ECDC4, #2ECC71);
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        /* 右侧参数与打卡侧边栏 */
+        .control-panel {
+            width: 295px;
+            flex-shrink: 0;
+            background: var(--panel);
+            padding: 10px;
+            border-left: 2px solid #34495e;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            overflow-y: auto;
+            z-index: 10;
+        }
+        .panel-section {
+            background: rgba(0,0,0,0.25);
+            padding: 10px;
+            border-radius: 10px;
+        }
+        .panel-section.guard-section {
+            border: 1px solid rgba(255, 230, 109, 0.4);
+            background: rgba(255, 230, 109, 0.07);
+        }
+        .panel-title {
+            font-size: 0.86rem;
+            color: var(--secondary);
+            font-weight: bold;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .panel-section.guard-section .panel-title {
+            color: var(--accent);
+        }
+        .control-group {
+            margin-bottom: 7px;
+        }
+        .control-group:last-child {
+            margin-bottom: 0;
+        }
+        .control-group label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.78rem;
+            margin-bottom: 2px;
+            color: #ccc;
+        }
+        select, input[type="range"] {
+            width: 100%;
+            accent-color: var(--primary);
+        }
+        select {
+            background: #34495e;
+            color: #fff;
+            border: 1px solid #4a627a;
+            padding: 5px 6px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+        }
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.8rem;
+            color: var(--accent);
+            cursor: pointer;
+            margin-top: 5px;
+        }
+        .checkbox-group input {
+            width: 15px;
+            height: 15px;
+            accent-color: var(--accent);
+        }
+        .btn-action {
+            width: 100%;
+            padding: 7px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 0.82rem;
+            cursor: pointer;
+            background: var(--secondary);
+            color: #1a1a2e;
+            margin-top: 5px;
+        }
+        .btn-action.secondary {
+            background: #4a627a;
+            color: #fff;
+        }
+
+        /* 全屏强制休息倒计时锁定遮罩层 */
+        .lock-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(12, 20, 30, 0.95);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+            padding: 20px;
+        }
+        .lock-overlay.show {
+            display: flex;
+        }
+        .lock-card {
+            background: #1c2a3a;
+            border: 3px solid var(--secondary);
+            border-radius: 22px;
+            width: 100%;
+            max-width: 470px;
+            padding: 24px 22px;
+            text-align: center;
+            box-shadow: 0 16px 45px rgba(0, 0, 0, 0.75);
+        }
+        .lock-icon {
+            font-size: 3rem;
+            margin-bottom: 6px;
+        }
+        .lock-title {
+            font-size: 1.38rem;
+            color: var(--accent);
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+        .lock-subtitle {
+            font-size: 0.88rem;
+            color: #d6e4f0;
+            line-height: 1.5;
+            margin-bottom: 14px;
+        }
+        .rest-countdown-box {
+            background: rgba(0, 0, 0, 0.42);
+            border: 2px solid var(--secondary);
+            border-radius: 16px;
+            padding: 14px 16px;
+            margin-bottom: 14px;
+        }
+        .rest-countdown-label {
+            font-size: 0.84rem;
+            color: #a8dadc;
+            margin-bottom: 4px;
+        }
+        .rest-countdown-timer {
+            font-size: 2.7rem;
+            font-weight: bold;
+            color: var(--success);
+            letter-spacing: 3px;
+            font-variant-numeric: tabular-nums;
+            margin-bottom: 8px;
+        }
+        .rest-progress-track {
+            width: 100%;
+            height: 10px;
+            background: #2c3e50;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        .rest-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4ECDC4, #2ECC71);
+            width: 0%;
+            transition: width 0.5s linear;
+        }
+        .rest-tip {
+            font-size: 0.78rem;
+            color: #ffe66d;
+            margin-top: 8px;
+        }
+        .lock-summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            background: rgba(0, 0, 0, 0.25);
+            padding: 10px;
+            border-radius: 12px;
+            margin-bottom: 14px;
+        }
+        .lock-stat-num {
+            font-size: 1.15rem;
+            font-weight: bold;
+            color: var(--secondary);
+        }
+        .lock-stat-lbl {
+            font-size: 0.73rem;
+            color: #aaa;
+            margin-top: 2px;
+        }
+        .parent-unlock-box {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px dashed #4a627a;
+            border-radius: 12px;
+            padding: 12px;
+            margin-top: 8px;
+        }
+        .parent-unlock-title {
+            font-size: 0.8rem;
+            color: #bbb;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+        .math-challenge-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+        .math-question {
+            font-size: 1rem;
+            font-weight: bold;
+            color: var(--accent);
+            background: rgba(0,0,0,0.35);
+            padding: 5px 11px;
+            border-radius: 8px;
+        }
+        .math-input {
+            width: 82px;
+            padding: 5px 8px;
+            border-radius: 8px;
+            border: 2px solid var(--secondary);
+            background: #121820;
+            color: #fff;
+            font-size: 0.95rem;
+            text-align: center;
+            outline: none;
+        }
+        .unlock-btn {
+            padding: 6px 14px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 0.82rem;
+            cursor: pointer;
+            background: var(--secondary);
+            color: #121820;
+        }
+        .unlock-msg {
+            font-size: 0.78rem;
+            color: var(--danger);
+            margin-top: 5px;
+            min-height: 16px;
+        }
+
+        /* 打卡弹窗 Modal */
+        .modal-backdrop {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.78);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 250;
+            padding: 15px;
+        }
+        .modal-backdrop.show {
+            display: flex;
+        }
+        .modal-card {
+            background: #22303f;
+            border: 2px solid var(--secondary);
+            border-radius: 14px;
+            width: 100%;
+            max-width: 560px;
+            max-height: 86vh;
+            overflow-y: auto;
+            padding: 18px;
+            color: #fff;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #3d566e;
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+        }
+        .modal-title {
+            font-size: 1.1rem;
+            color: var(--accent);
+            font-weight: bold;
+        }
+        .close-btn {
+            background: transparent;
+            border: none;
+            color: #aaa;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .summary-box {
+            background: rgba(0,0,0,0.3);
+            padding: 8px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .summary-box .num {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--secondary);
+        }
+        .summary-box .lbl {
+            font-size: 0.75rem;
+            color: #bbb;
+        }
+        .badges-row {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+        .badge-item {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid #4a627a;
+            padding: 5px 9px;
+            border-radius: 16px;
+            font-size: 0.75rem;
+            color: #888;
+        }
+        .badge-item.unlocked {
+            background: rgba(255, 230, 109, 0.18);
+            border-color: var(--accent);
+            color: var(--accent);
+            font-weight: bold;
+        }
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.78rem;
+            margin-bottom: 12px;
+        }
+        .history-table th, .history-table td {
+            padding: 6px;
+            text-align: left;
+            border-bottom: 1px solid #34495e;
+        }
+        .history-table th {
+            color: var(--secondary);
+        }
+        .status-tag {
+            padding: 2px 6px;
+            border-radius: 8px;
+            font-size: 0.72rem;
+            font-weight: bold;
+        }
+        .status-tag.done {
+            background: rgba(46, 204, 113, 0.25);
+            color: #2ecc71;
+        }
+        .status-tag.partial {
+            background: rgba(255, 230, 109, 0.2);
+            color: var(--accent);
+        }
+
+        @media (max-width: 860px) {
+            .main-container {
+                flex-direction: column;
+            }
+            .control-panel {
+                width: 100%;
+                height: 220px;
+                border-left: none;
+                border-top: 2px solid #34495e;
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+            .panel-section {
+                flex: 1;
+                min-width: 220px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-shell">
+    <header>
+        <div class="brand">🚀 奇幻视界 Pro (劳逸结合护眼版)</div>
+        <div class="mode-tabs" id="modeTabs">
+            <button type="button" class="tab-btn active" data-mode="shooter">🎯 1.光栅神射手</button>
+            <button type="button" class="tab-btn" data-mode="beads">📿 2.精细穿珠</button>
+            <button type="button" class="tab-btn" data-mode="finder">🔍 3.视标寻宝</button>
+            <button type="button" class="tab-btn" data-mode="memory">🃏 4.闪烁记忆</button>
+            <button type="button" class="tab-btn" data-mode="tracker">✨ 5.轨迹追踪</button>
+            <button type="button" class="tab-btn" data-mode="dichoptic">👓 6.红蓝分视</button>
+        </div>
+        <div class="stats-bar">
+            <div class="stat-item">⭐ 得分: <span id="scoreVal">0</span></div>
+            <div class="stat-item">🏆 关卡: <span id="levelVal">1</span></div>
+            <div class="stat-item">🔥 连击: <span id="comboVal">0</span></div>
+            <div class="stat-item" id="remainTimeWrap">⏳ 本轮剩余: <span id="remainVal">15:00</span></div>
+            <button type="button" class="btn-checkin-modal" id="btnOpenCheckin">📅 打卡与勋章</button>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <div class="canvas-wrap" id="canvasWrap">
+            <canvas id="gameCanvas"></canvas>
+            <div class="hud-overlay">
+                <div class="hud-title" id="hudTitle">🎯 模式1：光栅神射手（CAM刺激 + 移动靶注视）</div>
+                <div class="hud-desc" id="hudDesc">点击移动的中心靶心发射激光！当外圈光环收缩靠近靶心时点击可得双倍高分。</div>
+            </div>
+            <div class="goal-banner">
+                <span id="goalLabelText">🛡️ 本轮护眼进度 (15分钟): <strong>0%</strong></span>
+                <div class="progress-track">
+                    <div class="progress-fill" id="goalProgressFill"></div>
+                </div>
+                <span id="todayTotalBanner" style="color:#a8dadc;">今日累计: 00:00</span>
+            </div>
+        </div>
+
+        <aside class="control-panel">
+            <!-- 单次训练 + 强制休息节律设置区 -->
+            <div class="panel-section guard-section">
+                <div class="panel-title">⏱️ 单次限时与强制休息</div>
+                <div class="control-group">
+                    <label>单次连续训练时长 <span id="sessionElapsedText">本轮 00:00</span></label>
+                    <select id="sessionLimitSelect">
+                        <option value="60">1 分钟 (快速测试锁定)</option>
+                        <option value="300">5 分钟</option>
+                        <option value="600">10 分钟</option>
+                        <option value="900" selected>15 分钟 (眼科推荐)</option>
+                        <option value="1200">20 分钟</option>
+                        <option value="1800">30 分钟</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label>到时强制休息锁定 <span id="completedRoundsText">今日已完成 0 轮</span></label>
+                    <select id="restDurationSelect">
+                        <option value="30">30 秒 (快速测试解锁)</option>
+                        <option value="300">5 分钟</option>
+                        <option value="600">10 分钟</option>
+                        <option value="900">15 分钟</option>
+                        <option value="1200" selected>20 分钟 (护眼推荐)</option>
+                        <option value="1800">30 分钟</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <div class="panel-title">🎨 视觉刺激光栅 (CAM背景)</div>
+                <div class="control-group">
+                    <label>色彩冲击方案</label>
+                    <select id="bgColorScheme">
+                        <option value="red-green">红绿高对比 (经典增视)</option>
+                        <option value="black-white">黑白高对比 (CAM标准)</option>
+                        <option value="red-blue">红蓝高对比 (黄斑激活)</option>
+                        <option value="yellow-blue">黄蓝高对比 (视锥刺激)</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label>光栅几何形态</label>
+                    <select id="bgPattern">
+                        <option value="stripes">旋转正弦/方波条栅</option>
+                        <option value="checker">旋转放射棋盘格</option>
+                        <option value="rings">动态收缩同心圆环</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label>空间频率 (条纹密度) <span id="freqVal">中粗</span></label>
+                    <input type="range" id="gratingFreq" min="1" max="5" value="2">
+                </div>
+                <div class="control-group">
+                    <label>旋转/刺激速度 <span id="speedVal">2</span></label>
+                    <input type="range" id="gratingSpeed" min="0" max="5" value="2">
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <div class="panel-title">⚙️ 视标精细度与自适应</div>
+                <div class="control-group">
+                    <label>当前视标精细度 <span id="sizeVal">Lv.2 (中粗 0.2)</span></label>
+                    <input type="range" id="targetSizeLevel" min="1" max="6" value="2">
+                    <label class="checkbox-group">
+                        <input type="checkbox" id="autoDifficulty" checked>
+                        连对5次自动升档 (自适应进阶)
+                    </label>
+                </div>
+                <div class="control-group" id="dichopticControls" style="display:none;">
+                    <label>🔴 红眼宝石对比度 <span id="redAlphaVal">100%</span></label>
+                    <input type="range" id="redAlpha" min="20" max="100" value="100">
+                    <label style="margin-top:4px;">🔵 蓝眼挡板对比度 <span id="blueAlphaVal">80%</span></label>
+                    <input type="range" id="blueAlpha" min="20" max="100" value="80">
+                </div>
+                <button type="button" class="btn-action" id="btnSaveCheckin">✅ 立即保存并查看打卡</button>
+                <button type="button" class="btn-action secondary" id="btnExportCsv">📥 导出训练记录表格 (CSV)</button>
+            </div>
+        </aside>
+    </div>
+</div>
+
+<!-- 全屏强制休息倒计时锁定层 -->
+<div class="lock-overlay" id="lockOverlay">
+    <div class="lock-card">
+        <div class="lock-icon">🌿👀</div>
+        <div class="lock-title">本轮训练完成，进入强制护眼休息！</div>
+        <div class="lock-subtitle">
+            为了防止视疲劳，游戏已自动锁定。休息倒计时结束后将自动解锁下一轮训练！
+        </div>
+
+        <div class="rest-countdown-box">
+            <div class="rest-countdown-label">⏳ 距离解锁下一轮训练还需休息</div>
+            <div class="rest-countdown-timer" id="restCountdownText">20:00</div>
+            <div class="rest-progress-track">
+                <div class="rest-progress-fill" id="restProgressFill"></div>
+            </div>
+            <div class="rest-tip">💡 护眼小贴士：请离开屏幕，向窗外 6 米以外的绿色景物远眺放松睫状肌！</div>
+        </div>
+
+        <div class="lock-summary">
+            <div>
+                <div class="lock-stat-num" id="lockRoundsStat">1 轮</div>
+                <div class="lock-stat-lbl">今日已完成</div>
+            </div>
+            <div>
+                <div class="lock-stat-num" id="lockTotalTimeStat">15:00</div>
+                <div class="lock-stat-lbl">今日累计时长</div>
+            </div>
+            <div>
+                <div class="lock-stat-num" id="lockScoreStat">0</div>
+                <div class="lock-stat-lbl">今日总得分</div>
+            </div>
+        </div>
+
+        <button type="button" class="btn-action" id="btnLockOpenCheckin" style="margin-bottom: 8px;">📅 查看打卡档案与成长勋章</button>
+
+        <div class="parent-unlock-box">
+            <div class="parent-unlock-title">🔐 家长验证通道（如需提前结束本次休息）</div>
+            <div class="math-challenge-row">
+                <span class="math-question" id="mathQuestionText">14 × 6 = ?</span>
+                <input type="number" class="math-input" id="mathAnswerInput" placeholder="输入答案">
+                <button type="button" class="unlock-btn" id="btnParentSkipRest">提前解锁</button>
+            </div>
+            <div class="unlock-msg" id="unlockMsg"></div>
+        </div>
+    </div>
+</div>
+
+<!-- 打卡与训练档案弹窗 -->
+<div class="modal-backdrop" id="checkinModal">
+    <div class="modal-card">
+        <div class="modal-header">
+            <div class="modal-title">📅 儿童弱视训练打卡档案</div>
+            <button type="button" class="close-btn" id="btnCloseModal">×</button>
+        </div>
+
+        <div class="summary-grid">
+            <div class="summary-box">
+                <div class="num" id="totalDaysNum">0</div>
+                <div class="lbl">累计打卡天数</div>
+            </div>
+            <div class="summary-box">
+                <div class="num" id="streakDaysNum">0</div>
+                <div class="lbl">连续坚持天数 🔥</div>
+            </div>
+            <div class="summary-box">
+                <div class="num" id="bestScoreNum">0</div>
+                <div class="lbl">历史最高得分 🏆</div>
+            </div>
+        </div>
+
+        <div style="font-size:0.85rem; color:var(--secondary); font-weight:bold; margin-bottom:6px;">🏅 视觉小勇士成长勋章</div>
+        <div class="badges-row">
+            <div class="badge-item" id="badge1">🌱 初次启航 (首次训练)</div>
+            <div class="badge-item" id="badge2">⏱️ 劳逸达人 (完整练完1轮)</div>
+            <div class="badge-item" id="badge3">🦅 火眼金睛 (挑战Lv.6极细视标)</div>
+            <div class="badge-item" id="badge4">🔥 毅力之星 (累计打卡3天)</div>
+            <div class="badge-item" id="badge5">👑 视界冠军 (单日破500分)</div>
+        </div>
+
+        <div style="font-size:0.85rem; color:var(--secondary); font-weight:bold; margin-bottom:6px;">📋 最近训练打卡记录</div>
+        <table class="history-table">
+            <thead>
+                <tr>
+                    <th>日期</th>
+                    <th>累计时长</th>
+                    <th>完成轮数</th>
+                    <th>最高关卡/精细度</th>
+                    <th>当日得分</th>
+                </tr>
+            </thead>
+            <tbody id="historyTableBody"></tbody>
+        </table>
+
+        <div style="display:flex; justify-content:space-between; gap:10px;">
+            <button type="button" class="btn-action" style="margin-top:0;" id="btnModalUpdate">💾 刷新今日数据</button>
+            <button type="button" class="btn-action secondary" style="margin-top:0; width:auto; padding:7px 14px;" id="btnClearHistory">🗑️ 清空记录</button>
+        </div>
+    </div>
+</div>
+
+<script>
+(function() {
+    var canvas = document.getElementById('gameCanvas');
+    var ctx = canvas.getContext('2d');
+    var wrap = document.getElementById('canvasWrap');
+    var STORAGE_KEY = 'amblyopia_training_records_v5';
+    var SESSION_STATE_KEY = 'amblyopia_session_guard_v5';
+    var memoryStore = {};
+    var memorySession = {
+        date: '',
+        sessionLimitSeconds: 900,
+        restDurationSeconds: 1200,
+        sessionSeconds: 0,
+        lockUntilTimestamp: 0,
+        lockStartTimestamp: 0
+    };
+
+    // 惰性初始化音频
+    var audioCtx = null;
+    function playSound(type) {
+        try {
+            var AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextClass) return;
+            if (!audioCtx) audioCtx = new AudioContextClass();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+
+            var osc = audioCtx.createOscillator();
+            var gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            var now = audioCtx.currentTime;
+
+            if (type === 'hit') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(587.33, now);
+                osc.frequency.exponentialRampToValueAtTime(1174.66, now + 0.13);
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.13);
+                osc.start(now);
+                osc.stop(now + 0.13);
+            } else if (type === 'levelup') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(523.25, now);
+                osc.frequency.setValueAtTime(659.25, now + 0.08);
+                osc.frequency.setValueAtTime(783.99, now + 0.16);
+                osc.frequency.setValueAtTime(1046.5, now + 0.24);
+                gain.gain.setValueAtTime(0.25, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.36);
+                osc.start(now);
+                osc.stop(now + 0.36);
+            } else if (type === 'lock') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(659.25, now);
+                osc.frequency.setValueAtTime(523.25, now + 0.18);
+                osc.frequency.setValueAtTime(392.00, now + 0.36);
+                gain.gain.setValueAtTime(0.24, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.65);
+                osc.start(now);
+                osc.stop(now + 0.65);
+            } else if (type === 'unlock') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(392.00, now);
+                osc.frequency.setValueAtTime(523.25, now + 0.15);
+                osc.frequency.setValueAtTime(659.25, now + 0.3);
+                gain.gain.setValueAtTime(0.22, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.55);
+                osc.start(now);
+                osc.stop(now + 0.55);
+            } else if (type === 'miss') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(160, now);
+                osc.frequency.linearRampToValueAtTime(95, now + 0.14);
+                gain.gain.setValueAtTime(0.14, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.14);
+                osc.start(now);
+                osc.stop(now + 0.14);
+            }
+        } catch (err) {}
+    }
+
+    function getTodayStr() {
+        var d = new Date();
+        var m = String(d.getMonth() + 1).padStart(2, '0');
+        var day = String(d.getDate()).padStart(2, '0');
+        return d.getFullYear() + '-' + m + '-' + day;
+    }
+
+    function formatMMSS(sec) {
+        var safeSec = Math.max(0, Math.floor(sec));
+        var m = String(Math.floor(safeSec / 60)).padStart(2, '0');
+        var s = String(safeSec % 60).padStart(2, '0');
+        return m + ':' + s;
+    }
+
+    function getStoredRecords() {
+        try {
+            var raw = window.localStorage.getItem(STORAGE_KEY);
+            return raw ? JSON.parse(raw) : memoryStore;
+        } catch (e) {
+            return memoryStore;
+        }
+    }
+
+    function setStoredRecords(records) {
+        memoryStore = records;
+        try {
+            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        } catch (e) {}
+    }
+
+    function getStoredSessionState() {
+        try {
+            var raw = window.localStorage.getItem(SESSION_STATE_KEY);
+            return raw ? JSON.parse(raw) : memorySession;
+        } catch (e) {
+            return memorySession;
+        }
+    }
+
+    function setStoredSessionState(obj) {
+        memorySession = obj;
+        try {
+            window.localStorage.setItem(SESSION_STATE_KEY, JSON.stringify(obj));
+        } catch (e) {}
+    }
+
+    var state = {
+        mode: 'shooter',
+        score: 0,
+        level: 1,
+        combo: 0,
+        maxSizeLevelReached: 2,
+        todayTotalSeconds: 0,
+        completedRounds: 0,
+        sessionSeconds: 0,
+        sessionLimitSeconds: 900,  // 默认单次练 15 分钟
+        restDurationSeconds: 1200, // 默认强制锁 20 分钟
+        lockStartTimestamp: 0,
+        lockUntilTimestamp: 0,
+        isLocked: false,
+        angle: 0,
+        colorScheme: 'red-green',
+        pattern: 'stripes',
+        freq: 2,
+        speed: 2,
+        sizeLevel: 2,
+        redAlpha: 1.0,
+        blueAlpha: 0.8,
+        particles: [],
+        floatingTexts: [],
+        lasers: []
+    };
+
+    var mathChallengeAnswer = 0;
+
+    function generateMathChallenge() {
+        var a = 11 + Math.floor(Math.random() * 9); // 11~19
+        var b = 4 + Math.floor(Math.random() * 6);  // 4~9
+        mathChallengeAnswer = a * b;
+        document.getElementById('mathQuestionText').textContent = a + ' × ' + b + ' = ?';
+        document.getElementById('mathAnswerInput').value = '';
+        document.getElementById('unlockMsg').textContent = '';
+    }
+
+    function persistSessionGuard() {
+        setStoredSessionState({
+            date: getTodayStr(),
+            sessionLimitSeconds: state.sessionLimitSeconds,
+            restDurationSeconds: state.restDurationSeconds,
+            sessionSeconds: state.sessionSeconds,
+            lockStartTimestamp: state.lockStartTimestamp,
+            lockUntilTimestamp: state.lockUntilTimestamp
+        });
+    }
+
+    function updateLockOverlayUI() {
+        var now = Date.now();
+        var remainMs = Math.max(0, state.lockUntilTimestamp - now);
+        var remainSec = Math.ceil(remainMs / 1000);
+        var totalRestMs = Math.max(1000, state.lockUntilTimestamp - state.lockStartTimestamp);
+        var elapsedPct = Math.min(100, Math.max(0, Math.round(((totalRestMs - remainMs) / totalRestMs) * 100)));
+
+        document.getElementById('restCountdownText').textContent = formatMMSS(remainSec);
+        document.getElementById('restProgressFill').style.width = elapsedPct + '%';
+        document.getElementById('lockRoundsStat').textContent = state.completedRounds + ' 轮';
+        document.getElementById('lockTotalTimeStat').textContent = formatMMSS(state.todayTotalSeconds);
+        document.getElementById('lockScoreStat').textContent = state.score;
+
+        if (remainMs <= 0 && state.isLocked) {
+            finishRestAndUnlock(true);
+        }
+    }
+
+    function startRestLock(isFreshTrigger) {
+        state.isLocked = true;
+        if (isFreshTrigger) {
+            state.completedRounds++;
+            state.sessionSeconds = 0;
+            state.lockStartTimestamp = Date.now();
+            state.lockUntilTimestamp = state.lockStartTimestamp + state.restDurationSeconds * 1000;
+            saveTodayProgress();
+            persistSessionGuard();
+            playSound('lock');
+        }
+        generateMathChallenge();
+        updateLockOverlayUI();
+        document.getElementById('lockOverlay').classList.add('show');
+    }
+
+    function finishRestAndUnlock(playChime) {
+        state.isLocked = false;
+        state.sessionSeconds = 0;
+        state.lockStartTimestamp = 0;
+        state.lockUntilTimestamp = 0;
+        document.getElementById('lockOverlay').classList.remove('show');
+        persistSessionGuard();
+        updateTimerUI();
+        if (playChime) {
+            playSound('unlock');
+            spawnFloatingText(canvas.width / 2, canvas.height / 2, '✨ 休息结束，开始新一轮训练吧!', '#2ECC71');
+        }
+    }
+
+    function handleParentSkipRest() {
+        var inputVal = parseInt(document.getElementById('mathAnswerInput').value, 10);
+        if (inputVal !== mathChallengeAnswer) {
+            document.getElementById('unlockMsg').textContent = '❌ 答案不正确，请家长重新计算输入！';
+            generateMathChallenge();
+            return;
+        }
+        finishRestAndUnlock(true);
+    }
+
+    var palettes = {
+        'red-green': ['#FF0000', '#00E600'],
+        'black-white': ['#000000', '#FFFFFF'],
+        'red-blue': ['#FF1A1A', '#0055FF'],
+        'yellow-blue': ['#FFEE00', '#0033CC']
+    };
+
+    var sizeLabels = [
+        'Lv.1 (粗大 0.1)',
+        'Lv.2 (中粗 0.2)',
+        'Lv.3 (中等 0.4)',
+        'Lv.4 (精细 0.6)',
+        'Lv.5 (超细 0.8)',
+        'Lv.6 (极细 1.0)'
+    ];
+
+    function loadProgressAndGuard() {
+        var today = getTodayStr();
+        var records = getStoredRecords();
+        if (records[today]) {
+            state.todayTotalSeconds = records[today].seconds || 0;
+            state.completedRounds = records[today].rounds || 0;
+            state.score = records[today].score || 0;
+            state.level = Math.floor(state.score / 100) + 1;
+            state.maxSizeLevelReached = records[today].maxSizeLevel || 2;
+            document.getElementById('scoreVal').textContent = state.score;
+            document.getElementById('levelVal').textContent = state.level;
+        }
+
+        var savedSess = getStoredSessionState();
+        if (savedSess) {
+            if (savedSess.sessionLimitSeconds) {
+                state.sessionLimitSeconds = savedSess.sessionLimitSeconds;
+                document.getElementById('sessionLimitSelect').value = String(state.sessionLimitSeconds);
+            }
+            if (savedSess.restDurationSeconds) {
+                state.restDurationSeconds = savedSess.restDurationSeconds;
+                document.getElementById('restDurationSelect').value = String(state.restDurationSeconds);
+            }
+            // 防刷新绕过：如果还在强制休息截止时间内，立即恢复锁定倒计时
+            if (savedSess.lockUntilTimestamp && savedSess.lockUntilTimestamp > Date.now()) {
+                state.lockStartTimestamp = savedSess.lockStartTimestamp || (savedSess.lockUntilTimestamp - state.restDurationSeconds * 1000);
+                state.lockUntilTimestamp = savedSess.lockUntilTimestamp;
+                state.sessionSeconds = 0;
+                startRestLock(false);
+            } else if (savedSess.date === today) {
+                state.sessionSeconds = Math.min(state.sessionLimitSeconds - 1, savedSess.sessionSeconds || 0);
+                if (state.sessionSeconds < 0) state.sessionSeconds = 0;
+            }
+        }
+        updateTimerUI();
+    }
+
+    function saveTodayProgress() {
+        var records = getStoredRecords();
+        var today = getTodayStr();
+        records[today] = {
+            date: today,
+            seconds: state.todayTotalSeconds,
+            rounds: state.completedRounds,
+            score: state.score,
+            level: state.level,
+            maxSizeLevel: Math.max(state.sizeLevel, state.maxSizeLevelReached || 1)
+        };
+        setStoredRecords(records);
+    }
+
+    function updateTimerUI() {
+        var remain = Math.max(0, state.sessionLimitSeconds - state.sessionSeconds);
+        document.getElementById('remainVal').textContent = formatMMSS(remain);
+        document.getElementById('sessionElapsedText').textContent = '本轮 ' + formatMMSS(state.sessionSeconds);
+        document.getElementById('completedRoundsText').textContent = '今日已完成 ' + state.completedRounds + ' 轮';
+        document.getElementById('todayTotalBanner').textContent = '今日累计: ' + formatMMSS(state.todayTotalSeconds);
+
+        var remainWrap = document.getElementById('remainTimeWrap');
+        remainWrap.classList.toggle('warning', remain <= 60 && remain > 0 && !state.isLocked);
+
+        var limitLabel = state.sessionLimitSeconds >= 60
+            ? Math.round(state.sessionLimitSeconds / 60) + '分钟'
+            : state.sessionLimitSeconds + '秒';
+        var pct = Math.min(100, Math.round((state.sessionSeconds / Math.max(1, state.sessionLimitSeconds)) * 100));
+        document.getElementById('goalLabelText').innerHTML =
+            '🛡️ 本轮护眼进度 (' + limitLabel + '): <strong>' + pct + '%</strong>';
+        document.getElementById('goalProgressFill').style.width = pct + '%';
+    }
+
+    // 主时钟：每1秒更新训练计时或休息倒计时
+    setInterval(function() {
+        if (state.isLocked) {
+            updateLockOverlayUI();
+            return;
+        }
+        state.sessionSeconds++;
+        state.todayTotalSeconds++;
+        updateTimerUI();
+
+        if (state.sessionSeconds >= state.sessionLimitSeconds) {
+            startRestLock(true);
+            return;
+        }
+        if (state.sessionSeconds % 5 === 0) {
+            saveTodayProgress();
+            persistSessionGuard();
+        }
+    }, 1000);
+
+    function getBaseSize() {
+        return [52, 40, 30, 22, 16, 12][state.sizeLevel - 1] || 35;
+    }
+
+    // 游戏对象
+    var shooterObj = { x: 200, y: 200, vx: 1.5, vy: 1.2, r: 36, ringR: 90, shrinking: true };
+    var beadsList = [];
+    var beadCurrentNum = 1;
+    var finderGrid = [];
+    var memoryCards = [];
+    var memoryFlipped = [];
+    var memoryLock = false;
+    var memoryTimer = null;
+    var trackerObj = { t: 0, x: 200, y: 200, r: 32, pathType: 0 };
+    var dichopticObj = { paddleX: 200, paddleW: 100, paddleH: 22, items: [], spawnTimer: 0 };
+
+    function resizeCanvas() {
+        var w = wrap.clientWidth || window.innerWidth - 300;
+        var h = wrap.clientHeight || window.innerHeight - 60;
+        canvas.width = Math.max(300, w);
+        canvas.height = Math.max(260, h);
+        initModeObjects();
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    function updateSettings() {
+        state.colorScheme = document.getElementById('bgColorScheme').value;
+        state.pattern = document.getElementById('bgPattern').value;
+        state.freq = parseInt(document.getElementById('gratingFreq').value, 10);
+        state.speed = parseInt(document.getElementById('gratingSpeed').value, 10);
+        state.sizeLevel = parseInt(document.getElementById('targetSizeLevel').value, 10);
+        state.redAlpha = parseInt(document.getElementById('redAlpha').value, 10) / 100;
+        state.blueAlpha = parseInt(document.getElementById('blueAlpha').value, 10) / 100;
+
+        if (state.sizeLevel > state.maxSizeLevelReached) {
+            state.maxSizeLevelReached = state.sizeLevel;
+        }
+
+        var freqNames = ['极粗', '中粗', '中等', '精细', '极细'];
+        document.getElementById('freqVal').textContent = freqNames[state.freq - 1];
+        document.getElementById('speedVal').textContent = state.speed;
+        document.getElementById('sizeVal').textContent = sizeLabels[state.sizeLevel - 1];
+        document.getElementById('redAlphaVal').textContent = Math.round(state.redAlpha * 100) + '%';
+        document.getElementById('blueAlphaVal').textContent = Math.round(state.blueAlpha * 100) + '%';
+
+        initModeObjects();
+    }
+
+    function addScore(pts, x, y) {
+        if (state.isLocked) return;
+        state.combo++;
+        var bonus = Math.min(20, state.combo * 2);
+        var totalPts = pts + bonus;
+        state.score += totalPts;
+
+        var newLevel = Math.floor(state.score / 100) + 1;
+        if (newLevel > state.level) {
+            state.level = newLevel;
+            playSound('levelup');
+            spawnFloatingText(canvas.width / 2, canvas.height / 2 - 40, '🎉 晋升第 ' + state.level + ' 关!', '#FFE66D');
+        } else {
+            playSound('hit');
+        }
+
+        if (x !== undefined && y !== undefined) {
+            spawnFloatingText(x, y - 15, '+' + totalPts, '#00FF88');
+        }
+
+        var autoDiff = document.getElementById('autoDifficulty').checked;
+        if (autoDiff && state.combo > 0 && state.combo % 5 === 0 && state.sizeLevel < 6) {
+            state.sizeLevel++;
+            document.getElementById('targetSizeLevel').value = state.sizeLevel;
+            document.getElementById('sizeVal').textContent = sizeLabels[state.sizeLevel - 1];
+            if (state.sizeLevel > state.maxSizeLevelReached) {
+                state.maxSizeLevelReached = state.sizeLevel;
+            }
+            spawnFloatingText(canvas.width / 2, 75, '🔍 精细度升至 Lv.' + state.sizeLevel + '!', '#4ECDC4');
+        }
+
+        document.getElementById('scoreVal').textContent = state.score;
+        document.getElementById('levelVal').textContent = state.level;
+        document.getElementById('comboVal').textContent = state.combo;
+        saveTodayProgress();
+    }
+
+    function handleMiss(x, y) {
+        if (state.isLocked) return;
+        state.combo = 0;
+        document.getElementById('comboVal').textContent = '0';
+        playSound('miss');
+        if (x !== undefined && y !== undefined) {
+            spawnFloatingText(x, y, '瞄准目标再点哦!', '#FF6B6B');
+        }
+    }
+
+    function spawnParticles(x, y, color) {
+        for (var i = 0; i < 16; i++) {
+            var ang = Math.random() * Math.PI * 2;
+            var spd = 2 + Math.random() * 5;
+            state.particles.push({
+                x: x, y: y,
+                vx: Math.cos(ang) * spd,
+                vy: Math.sin(ang) * spd,
+                life: 1.0,
+                color: color || '#FFE66D'
+            });
+        }
+    }
+
+    function spawnFloatingText(x, y, text, color) {
+        state.floatingTexts.push({ x: x, y: y, text: text, color: color, life: 1.0 });
+    }
+
+    function initModeObjects() {
+        if (memoryTimer) {
+            clearTimeout(memoryTimer);
+            memoryTimer = null;
+        }
+        var cx = canvas.width / 2;
+        var cy = canvas.height / 2;
+        var baseR = getBaseSize();
+
+        if (state.mode === 'shooter') {
+            shooterObj = {
+                x: cx,
+                y: cy,
+                vx: (Math.random() > 0.5 ? 1 : -1) * (1.2 + state.speed * 0.4),
+                vy: (Math.random() > 0.5 ? 1 : -1) * (1.0 + state.speed * 0.35),
+                r: baseR,
+                ringR: baseR * 2.5,
+                shrinking: true
+            };
+        } else if (state.mode === 'beads') {
+            var count = Math.min(9, 4 + state.sizeLevel);
+            beadsList = [];
+            beadCurrentNum = 1;
+            var margin = 75;
+            var safeW = Math.max(100, canvas.width - margin * 2);
+            var safeH = Math.max(100, canvas.height - margin * 2);
+            for (var i = 1; i <= count; i++) {
+                var bx = cx, by = cy, tries = 0;
+                do {
+                    bx = margin + Math.random() * safeW;
+                    by = margin + Math.random() * safeH;
+                    tries++;
+                } while (
+                    tries < 40 &&
+                    beadsList.some(function(b) { return Math.hypot(b.x - bx, b.y - by) < baseR * 2.5; })
+                );
+                beadsList.push({
+                    num: i,
+                    x: bx,
+                    y: by,
+                    r: Math.max(16, baseR),
+                    connected: false
+                });
+            }
+        } else if (state.mode === 'finder') {
+            var cols = Math.min(6, 2 + state.sizeLevel);
+            var rows = Math.min(5, 2 + Math.floor(state.sizeLevel / 2));
+            var cellW = Math.min(92, (canvas.width * 0.84) / cols);
+            var cellH = Math.min(92, (canvas.height * 0.76) / rows);
+            var startX = cx - (cols * cellW) / 2 + cellW / 2;
+            var startY = cy - (rows * cellH) / 2 + cellH / 2;
+
+            var total = cols * rows;
+            var targetIdx = Math.floor(Math.random() * total);
+            var baseDir = Math.floor(Math.random() * 4);
+            var diffDir = (baseDir + 1 + Math.floor(Math.random() * 3)) % 4;
+            var cType = (state.level % 2 === 1) ? 'E' : 'C';
+
+            finderGrid = [];
+            for (var j = 0; j < total; j++) {
+                var c = j % cols;
+                var r = Math.floor(j / cols);
+                finderGrid.push({
+                    x: startX + c * cellW,
+                    y: startY + r * cellH,
+                    r: Math.max(14, Math.min(cellW, cellH) * 0.38),
+                    dir: j === targetIdx ? diffDir : baseDir,
+                    isTarget: j === targetIdx,
+                    chartType: cType
+                });
+            }
+        } else if (state.mode === 'memory') {
+            var pairs = Math.min(6, 2 + Math.floor(state.sizeLevel / 2));
+            var symbols = ['★', '▲', '●', '◆', '✚', '♥', '☀', '☂'];
+            var deck = [];
+            for (var k = 0; k < pairs; k++) {
+                deck.push(symbols[k], symbols[k]);
+            }
+            deck.sort(function() { return Math.random() - 0.5; });
+
+            var mCols = pairs <= 3 ? 3 : 4;
+            var mRows = Math.ceil(deck.length / mCols);
+            var cardW = Math.min(84, (canvas.width * 0.76) / mCols);
+            var cardH = cardW;
+            var gap = 14;
+            var totalW = mCols * cardW + (mCols - 1) * gap;
+            var totalH = mRows * cardH + (mRows - 1) * gap;
+            var mStartX = cx - totalW / 2 + cardW / 2;
+            var mStartY = cy - totalH / 2 + cardH / 2;
+
+            memoryCards = deck.map(function(sym, idx) {
+                var col = idx % mCols;
+                var row = Math.floor(idx / mCols);
+                return {
+                    x: mStartX + col * (cardW + gap),
+                    y: mStartY + row * (cardH + gap),
+                    w: cardW,
+                    h: cardH,
+                    symbol: sym,
+                    flipped: true,
+                    matched: false
+                };
+            });
+            memoryFlipped = [];
+            memoryLock = true;
+            memoryTimer = setTimeout(function() {
+                memoryCards.forEach(function(card) { card.flipped = false; });
+                memoryLock = false;
+            }, 1300);
+        } else if (state.mode === 'tracker') {
+            trackerObj = {
+                t: 0,
+                x: cx,
+                y: cy,
+                r: baseR,
+                pathType: (state.level - 1) % 3
+            };
+        } else if (state.mode === 'dichoptic') {
+            dichopticObj = {
+                paddleX: cx,
+                paddleW: Math.max(65, baseR * 3.0),
+                paddleH: 22,
+                items: [],
+                spawnTimer: 0
+            };
+        }
+    }
+
+    function switchMode(m) {
+        if (state.isLocked) return;
+        state.mode = m;
+        var buttons = document.querySelectorAll('.tab-btn');
+        for (var i = 0; i < buttons.length; i++) {
+            buttons[i].classList.toggle('active', buttons[i].getAttribute('data-mode') === m);
+        }
+
+        var hudTitle = document.getElementById('hudTitle');
+        var hudDesc = document.getElementById('hudDesc');
+        var dichopticPanel = document.getElementById('dichopticControls');
+        dichopticPanel.style.display = (m === 'dichoptic') ? 'block' : 'none';
+
+        var infoMap = {
+            'shooter': [
+                '🎯 模式1：光栅神射手（CAM刺激 + 移动靶注视）',
+                '点击移动的中心靶心发射激光！当外圈光环收缩靠近靶心时点击可得双倍高分。'
+            ],
+            'beads': [
+                '📿 模式2：精细穿珠连线（经典弱视穿珠/手眼脑协调）',
+                '按照彩珠中心的细小数字 1 → 2 → 3... 顺序依次点击，用激光金线把所有珠子串成项链！'
+            ],
+            'finder': [
+                '🔍 模式3：视标寻宝（E字表与C字表缺口精细辨识）',
+                '在旋转光栅背景的一群视标中，快速找出唯一开口方向不同的 E 字或 C 字视标并点击它！'
+            ],
+            'memory': [
+                '🃏 模式4：闪烁记忆翻牌（高对比视觉工作记忆）',
+                '记住开局闪现1.3秒的细小几何符号位置，依次翻开两张相同的符号完成配对消除！'
+            ],
+            'tracker': [
+                '✨ 模式5：多轨迹追随（8字/四叶草平滑眼球运动）',
+                '目光紧紧跟随沿轨迹飞行的红绿交替闪烁靶标，准确点击它收集能量！'
+            ],
+            'dichoptic': [
+                '👓 模式6：红蓝分视接宝石（双眼脱抑制/同时视训练）',
+                '佩戴红蓝眼镜，移动手指或鼠标控制底部蓝色挡板接住上方落下的红色宝石，打破优势眼抑制。'
+            ]
+        };
+
+        hudTitle.textContent = infoMap[m][0];
+        hudDesc.textContent = infoMap[m][1];
+        initModeObjects();
+    }
+
+    function drawStimulusBackground() {
+        if (state.mode === 'dichoptic') {
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            return;
+        }
+
+        var cx = canvas.width / 2;
+        var cy = canvas.height / 2;
+        var maxRadius = Math.hypot(cx, cy) * 1.15;
+        var colors = palettes[state.colorScheme] || palettes['red-green'];
+        var stripeWidth = [62, 42, 28, 18, 12][state.freq - 1] || 28;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(state.angle);
+
+        if (state.pattern === 'stripes') {
+            var count = Math.ceil((maxRadius * 2) / stripeWidth);
+            for (var i = -count; i <= count; i++) {
+                ctx.fillStyle = (Math.abs(i) % 2 === 0) ? colors[0] : colors[1];
+                ctx.fillRect(i * stripeWidth, -maxRadius, stripeWidth, maxRadius * 2);
+            }
+        } else if (state.pattern === 'checker') {
+            var sectors = [12, 16, 24, 32, 48][state.freq - 1] || 24;
+            var rings = Math.ceil(maxRadius / (stripeWidth * 1.4));
+            var arcStep = (Math.PI * 2) / sectors;
+            for (var r = rings; r >= 1; r--) {
+                var rOuter = r * stripeWidth * 1.4;
+                var rInner = (r - 1) * stripeWidth * 1.4;
+                for (var s = 0; s < sectors; s++) {
+                    ctx.beginPath();
+                    ctx.arc(0, 0, rOuter, s * arcStep, (s + 1) * arcStep);
+                    ctx.arc(0, 0, rInner, (s + 1) * arcStep, s * arcStep, true);
+                    ctx.closePath();
+                    ctx.fillStyle = ((r + s) % 2 === 0) ? colors[0] : colors[1];
+                    ctx.fill();
+                }
+            }
+        } else if (state.pattern === 'rings') {
+            var totalRings = Math.ceil(maxRadius / stripeWidth);
+            var offset = (state.angle * 35) % (stripeWidth * 2);
+            for (var rk = totalRings + 2; rk >= 0; rk--) {
+                var radius = Math.max(0, rk * stripeWidth - offset);
+                ctx.beginPath();
+                ctx.arc(0, 0, radius, 0, Math.PI * 2);
+                ctx.fillStyle = (rk % 2 === 0) ? colors[0] : colors[1];
+                ctx.fill();
+            }
+        }
+        ctx.restore();
+    }
+
+    function drawOptotype(x, y, radius, dir, type) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(dir * Math.PI / 2);
+
+        ctx.beginPath();
+        ctx.arc(0, 0, radius, 0, Math.PI * 2);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#2C3E50';
+        ctx.stroke();
+
+        ctx.fillStyle = '#000000';
+        if (type === 'C') {
+            var outerR = radius * 0.62;
+            var innerR = outerR * 0.58;
+            ctx.beginPath();
+            ctx.arc(0, 0, outerR, 0.38, Math.PI * 2 - 0.38);
+            ctx.arc(0, 0, innerR, Math.PI * 2 - 0.38, 0.38, true);
+            ctx.closePath();
+            ctx.fill();
+        } else {
+            var s = radius * 1.1;
+            var bar = s / 5;
+            ctx.fillRect(-s / 2, -s / 2, bar, s);
+            ctx.fillRect(-s / 2, -s / 2, s, bar);
+            ctx.fillRect(-s / 2, -bar / 2, s * 0.85, bar);
+            ctx.fillRect(-s / 2, s / 2 - bar, s, bar);
+        }
+        ctx.restore();
+    }
+
+    function updateAndDraw() {
+        if (state.isLocked) {
+            requestAnimationFrame(updateAndDraw);
+            return;
+        }
+
+        state.angle += state.speed * 0.008;
+        drawStimulusBackground();
+
+        var cx = canvas.width / 2;
+        var cy = canvas.height / 2;
+
+        if (state.mode === 'shooter') {
+            shooterObj.r = getBaseSize();
+            shooterObj.x += shooterObj.vx;
+            shooterObj.y += shooterObj.vy;
+            var pad = shooterObj.r * 2.2;
+            if (shooterObj.x < pad || shooterObj.x > canvas.width - pad) shooterObj.vx *= -1;
+            if (shooterObj.y < pad || shooterObj.y > canvas.height - pad) shooterObj.vy *= -1;
+            shooterObj.x = Math.max(pad, Math.min(canvas.width - pad, shooterObj.x));
+            shooterObj.y = Math.max(pad, Math.min(canvas.height - pad, shooterObj.y));
+
+            var shrinkSpd = 0.75 + state.speed * 0.32;
+            if (shooterObj.shrinking) {
+                shooterObj.ringR -= shrinkSpd;
+                if (shooterObj.ringR <= shooterObj.r * 0.45) shooterObj.shrinking = false;
+            } else {
+                shooterObj.ringR += shrinkSpd;
+                if (shooterObj.ringR >= shooterObj.r * 2.6) shooterObj.shrinking = true;
+            }
+
+            var sx = shooterObj.x;
+            var sy = shooterObj.y;
+
+            ctx.beginPath();
+            ctx.arc(sx, sy, shooterObj.r * 1.35, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(0,0,0,0.78)';
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(sx, sy, shooterObj.r, 0, Math.PI * 2);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(sx, sy, shooterObj.r * 0.58, 0, Math.PI * 2);
+            ctx.fillStyle = '#FF0000';
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(sx, sy, Math.max(3, shooterObj.r * 0.2), 0, Math.PI * 2);
+            ctx.fillStyle = '#FFE66D';
+            ctx.fill();
+
+            var isGoodTiming = Math.abs(shooterObj.ringR - shooterObj.r) < shooterObj.r * 0.45;
+            ctx.beginPath();
+            ctx.arc(sx, sy, shooterObj.ringR, 0, Math.PI * 2);
+            ctx.lineWidth = 4;
+            ctx.strokeStyle = isGoodTiming ? '#00FF66' : '#FFE66D';
+            ctx.stroke();
+
+        } else if (state.mode === 'beads') {
+            ctx.beginPath();
+            var started = false;
+            for (var i = 0; i < beadsList.length; i++) {
+                var b = beadsList[i];
+                if (b.connected) {
+                    if (!started) {
+                        ctx.moveTo(b.x, b.y);
+                        started = true;
+                    } else {
+                        ctx.lineTo(b.x, b.y);
+                    }
+                }
+            }
+            ctx.strokeStyle = '#FFE66D';
+            ctx.lineWidth = 4;
+            ctx.stroke();
+
+            for (var j = 0; j < beadsList.length; j++) {
+                var bd = beadsList[j];
+                var isNext = (bd.num === beadCurrentNum);
+
+                ctx.beginPath();
+                ctx.arc(bd.x, bd.y, bd.r * 1.28, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(0,0,0,0.78)';
+                ctx.fill();
+
+                if (isNext) {
+                    ctx.beginPath();
+                    ctx.arc(bd.x, bd.y, bd.r * 1.45, 0, Math.PI * 2);
+                    ctx.strokeStyle = '#FFE66D';
+                    ctx.lineWidth = 3;
+                    ctx.stroke();
+                }
+
+                ctx.beginPath();
+                ctx.arc(bd.x, bd.y, bd.r, 0, Math.PI * 2);
+                ctx.fillStyle = bd.connected ? '#2ECC71' : (isNext ? '#FF6B6B' : '#FFFFFF');
+                ctx.fill();
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = '#1E272E';
+                ctx.stroke();
+
+                ctx.fillStyle = (bd.connected || isNext) ? '#FFFFFF' : '#000000';
+                ctx.font = 'bold ' + Math.max(12, Math.round(bd.r * 0.95)) + 'px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(String(bd.num), bd.x, bd.y);
+            }
+
+        } else if (state.mode === 'finder') {
+            for (var f = 0; f < finderGrid.length; f++) {
+                var item = finderGrid[f];
+                drawOptotype(item.x, item.y, item.r, item.dir, item.chartType);
+            }
+
+        } else if (state.mode === 'memory') {
+            var fontSize = Math.max(18, Math.round(getBaseSize() * 1.15));
+            for (var m = 0; m < memoryCards.length; m++) {
+                var card = memoryCards[m];
+                ctx.save();
+                ctx.translate(card.x, card.y);
+
+                ctx.fillStyle = card.matched ? 'rgba(46, 204, 113, 0.9)' : (card.flipped ? '#FFFFFF' : '#1E272E');
+                ctx.strokeStyle = '#FFE66D';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.rect(-card.w / 2, -card.h / 2, card.w, card.h);
+                ctx.fill();
+                ctx.stroke();
+
+                if (card.flipped || card.matched) {
+                    ctx.fillStyle = card.matched ? '#FFFFFF' : '#D90000';
+                    ctx.font = 'bold ' + fontSize + 'px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(card.symbol, 0, 0);
+                } else {
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 6, 0, Math.PI * 2);
+                    ctx.fillStyle = '#4ECDC4';
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
+
+        } else if (state.mode === 'tracker') {
+            trackerObj.t += 0.011 + state.speed * 0.0045;
+            var ampX = canvas.width * 0.34;
+            var ampY = canvas.height * 0.28;
+            trackerObj.r = getBaseSize();
+
+            var getPos = function(ang) {
+                if (trackerObj.pathType === 0) {
+                    return [cx + Math.sin(ang) * ampX, cy + Math.sin(ang * 2) * ampY];
+                } else if (trackerObj.pathType === 1) {
+                    return [cx + Math.cos(ang) * ampX, cy + Math.sin(ang) * ampY];
+                } else {
+                    var rad = Math.cos(2 * ang);
+                    return [cx + rad * Math.cos(ang) * ampX, cy + rad * Math.sin(ang) * ampY];
+                }
+            };
+
+            var pos = getPos(trackerObj.t);
+            var tx = pos[0], ty = pos[1];
+            trackerObj.x = tx;
+            trackerObj.y = ty;
+
+            ctx.beginPath();
+            for (var a = 0; a < Math.PI * 2; a += 0.06) {
+                var p = getPos(a);
+                if (a === 0) ctx.moveTo(p[0], p[1]);
+                else ctx.lineTo(p[0], p[1]);
+            }
+            ctx.closePath();
+            ctx.strokeStyle = 'rgba(255,255,255,0.38)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            var flashOn = Math.floor(Date.now() / 140) % 2 === 0;
+            ctx.beginPath();
+            ctx.arc(tx, ty, trackerObj.r * 1.28, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(0,0,0,0.8)';
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(tx, ty, trackerObj.r, 0, Math.PI * 2);
+            ctx.fillStyle = flashOn ? '#FF2222' : '#00FF44';
+            ctx.fill();
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.stroke();
+
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(tx - trackerObj.r * 0.5, ty);
+            ctx.lineTo(tx + trackerObj.r * 0.5, ty);
+            ctx.moveTo(tx, ty - trackerObj.r * 0.5);
+            ctx.lineTo(tx, ty + trackerObj.r * 0.5);
+            ctx.stroke();
+
+        } else if (state.mode === 'dichoptic') {
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = 4;
+            ctx.strokeRect(20, 20, canvas.width - 40, canvas.height - 40);
+
+            var paddleY = canvas.height - 55;
+            var pw = dichopticObj.paddleW;
+            var ph = dichopticObj.paddleH;
+
+            ctx.fillStyle = 'rgba(0, 120, 255, ' + state.blueAlpha + ')';
+            ctx.beginPath();
+            ctx.rect(dichopticObj.paddleX - pw / 2, paddleY, pw, ph);
+            ctx.fill();
+
+            dichopticObj.spawnTimer++;
+            if (dichopticObj.spawnTimer > Math.max(32, 90 - state.speed * 11)) {
+                dichopticObj.spawnTimer = 0;
+                var r = getBaseSize() * 0.85;
+                dichopticObj.items.push({
+                    x: 50 + Math.random() * (canvas.width - 100),
+                    y: 40,
+                    r: r,
+                    vy: 2 + state.speed * 0.65
+                });
+            }
+
+            for (var d = dichopticObj.items.length - 1; d >= 0; d--) {
+                var ditem = dichopticObj.items[d];
+                ditem.y += ditem.vy;
+
+                ctx.beginPath();
+                ctx.arc(ditem.x, ditem.y, ditem.r, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(255, 20, 20, ' + state.redAlpha + ')';
+                ctx.fill();
+
+                if (
+                    ditem.y + ditem.r >= paddleY &&
+                    ditem.y - ditem.r <= paddleY + ph &&
+                    ditem.x >= dichopticObj.paddleX - pw / 2 - ditem.r * 0.5 &&
+                    ditem.x <= dichopticObj.paddleX + pw / 2 + ditem.r * 0.5
+                ) {
+                    addScore(15, ditem.x, paddleY);
+                    spawnParticles(ditem.x, paddleY, '#FF3333');
+                    dichopticObj.items.splice(d, 1);
+                } else if (ditem.y > canvas.height) {
+                    handleMiss();
+                    dichopticObj.items.splice(d, 1);
+                }
+            }
+        }
+
+        // 激光束动画
+        for (var l = state.lasers.length - 1; l >= 0; l--) {
+            var lz = state.lasers[l];
+            lz.life -= 0.08;
+            if (lz.life <= 0) {
+                state.lasers.splice(l, 1);
+            } else {
+                ctx.save();
+                ctx.globalAlpha = lz.life;
+                ctx.strokeStyle = '#00FF88';
+                ctx.lineWidth = 5;
+                ctx.beginPath();
+                ctx.moveTo(lz.x1, lz.y1);
+                ctx.lineTo(lz.x2, lz.y2);
+                ctx.stroke();
+                ctx.restore();
+            }
+        }
+
+        // 粒子特效
+        for (var pIdx = state.particles.length - 1; pIdx >= 0; pIdx--) {
+            var pt = state.particles[pIdx];
+            pt.x += pt.vx;
+            pt.y += pt.vy;
+            pt.life -= 0.03;
+            if (pt.life <= 0) {
+                state.particles.splice(pIdx, 1);
+            } else {
+                ctx.globalAlpha = pt.life;
+                ctx.fillStyle = pt.color;
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, 5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.globalAlpha = 1.0;
+            }
+        }
+
+        // 浮动文字
+        for (var fIdx = state.floatingTexts.length - 1; fIdx >= 0; fIdx--) {
+            var ft = state.floatingTexts[fIdx];
+            ft.y -= 1.2;
+            ft.life -= 0.025;
+            if (ft.life <= 0) {
+                state.floatingTexts.splice(fIdx, 1);
+            } else {
+                ctx.globalAlpha = ft.life;
+                ctx.font = 'bold 18px sans-serif';
+                ctx.fillStyle = ft.color;
+                ctx.textAlign = 'center';
+                ctx.fillText(ft.text, ft.x, ft.y);
+                ctx.globalAlpha = 1.0;
+            }
+        }
+
+        requestAnimationFrame(updateAndDraw);
+    }
+
+    function handlePointerDown(e) {
+        if (state.isLocked) return;
+        var rect = canvas.getBoundingClientRect();
+        var clientX = (e.touches && e.touches.length > 0) ? e.touches[0].clientX : e.clientX;
+        var clientY = (e.touches && e.touches.length > 0) ? e.touches[0].clientY : e.clientY;
+        var x = clientX - rect.left;
+        var y = clientY - rect.top;
+
+        if (state.mode === 'shooter') {
+            var dist = Math.hypot(x - shooterObj.x, y - shooterObj.y);
+            state.lasers.push({ x1: canvas.width / 2, y1: canvas.height, x2: x, y2: y, life: 1.0 });
+            if (dist <= Math.max(shooterObj.r * 2.2, shooterObj.ringR * 1.15)) {
+                var timingBonus = Math.abs(shooterObj.ringR - shooterObj.r) < shooterObj.r * 0.55 ? 25 : 12;
+                addScore(timingBonus, shooterObj.x, shooterObj.y);
+                spawnParticles(shooterObj.x, shooterObj.y, '#00FF66');
+                shooterObj.ringR = shooterObj.r * 2.6;
+            } else {
+                handleMiss(x, y);
+            }
+
+        } else if (state.mode === 'beads') {
+            var hitAny = false;
+            for (var i = 0; i < beadsList.length; i++) {
+                var b = beadsList[i];
+                if (Math.hypot(x - b.x, y - b.y) <= b.r * 1.6) {
+                    hitAny = true;
+                    if (b.num === beadCurrentNum) {
+                        b.connected = true;
+                        beadCurrentNum++;
+                        spawnParticles(b.x, b.y, '#2ECC71');
+                        addScore(15, b.x, b.y);
+                        if (beadCurrentNum > beadsList.length) {
+                            spawnFloatingText(canvas.width / 2, canvas.height / 2, '📿 项链串珠完成!', '#FFE66D');
+                            setTimeout(initModeObjects, 400);
+                        }
+                    } else if (!b.connected) {
+                        handleMiss(b.x, b.y);
+                    }
+                    break;
+                }
+            }
+            if (!hitAny) handleMiss(x, y);
+
+        } else if (state.mode === 'finder') {
+            for (var j = 0; j < finderGrid.length; j++) {
+                var item = finderGrid[j];
+                if (Math.hypot(x - item.x, y - item.y) <= item.r * 1.35) {
+                    if (item.isTarget) {
+                        addScore(20, item.x, item.y);
+                        spawnParticles(item.x, item.y, '#FFE66D');
+                        initModeObjects();
+                    } else {
+                        handleMiss(item.x, item.y);
+                    }
+                    break;
+                }
+            }
+
+        } else if (state.mode === 'memory') {
+            if (memoryLock) return;
+            for (var k = 0; k < memoryCards.length; k++) {
+                var card = memoryCards[k];
+                if (
+                    !card.flipped && !card.matched &&
+                    x >= card.x - card.w / 2 && x <= card.x + card.w / 2 &&
+                    y >= card.y - card.h / 2 && y <= card.y + card.h / 2
+                ) {
+                    card.flipped = true;
+                    memoryFlipped.push(card);
+                    if (memoryFlipped.length === 2) {
+                        memoryLock = true;
+                        var c1 = memoryFlipped[0], c2 = memoryFlipped[1];
+                        if (c1.symbol === c2.symbol) {
+                            c1.matched = true;
+                            c2.matched = true;
+                            memoryFlipped = [];
+                            memoryLock = false;
+                            addScore(25, card.x, card.y);
+                            spawnParticles(card.x, card.y, '#2ECC71');
+                            if (memoryCards.every(function(c) { return c.matched; })) {
+                                setTimeout(initModeObjects, 450);
+                            }
+                        } else {
+                            handleMiss(card.x, card.y);
+                            setTimeout(function() {
+                                c1.flipped = false;
+                                c2.flipped = false;
+                                memoryFlipped = [];
+                                memoryLock = false;
+                            }, 650);
+                        }
+                    }
+                    break;
+                }
+            }
+
+        } else if (state.mode === 'tracker') {
+            if (Math.hypot(x - trackerObj.x, y - trackerObj.y) <= Math.max(42, trackerObj.r * 2.0)) {
+                addScore(15, trackerObj.x, trackerObj.y);
+                spawnParticles(trackerObj.x, trackerObj.y, '#4ECDC4');
+            } else {
+                handleMiss(x, y);
+            }
+
+        } else if (state.mode === 'dichoptic') {
+            dichopticObj.paddleX = Math.max(40, Math.min(canvas.width - 40, x));
+        }
+    }
+
+    function handlePointerMove(e) {
+        if (state.isLocked || state.mode !== 'dichoptic') return;
+        var rect = canvas.getBoundingClientRect();
+        var clientX = (e.touches && e.touches.length > 0) ? e.touches[0].clientX : e.clientX;
+        dichopticObj.paddleX = Math.max(40, Math.min(canvas.width - 40, clientX - rect.left));
+    }
+
+    // 打卡与统计逻辑
+    function openCheckinModal() {
+        saveTodayProgress();
+        renderCheckinModalData();
+        document.getElementById('checkinModal').classList.add('show');
+    }
+
+    function closeCheckinModal() {
+        document.getElementById('checkinModal').classList.remove('show');
+    }
+
+    function renderCheckinModalData() {
+        var recordsObj = getStoredRecords();
+        var dates = Object.keys(recordsObj).sort().reverse();
+
+        var totalDays = dates.length;
+        var bestScore = 0;
+        var maxLv = 1;
+        var hasCompletedRound = false;
+
+        dates.forEach(function(d) {
+            var rec = recordsObj[d];
+            if (rec.score > bestScore) bestScore = rec.score;
+            if ((rec.maxSizeLevel || 1) > maxLv) maxLv = rec.maxSizeLevel;
+            if ((rec.rounds || 0) >= 1) hasCompletedRound = true;
+        });
+
+        var streak = 0;
+        if (dates.length > 0) {
+            streak = 1;
+            for (var i = 0; i < dates.length - 1; i++) {
+                var curr = new Date(dates[i]);
+                var prev = new Date(dates[i + 1]);
+                var diffDays = Math.round((curr - prev) / (1000 * 60 * 60 * 24));
+                if (diffDays === 1) streak++;
+                else break;
+            }
+        }
+
+        document.getElementById('totalDaysNum').textContent = totalDays;
+        document.getElementById('streakDaysNum').textContent = streak;
+        document.getElementById('bestScoreNum').textContent = bestScore;
+
+        document.getElementById('badge1').classList.toggle('unlocked', totalDays >= 1);
+        document.getElementById('badge2').classList.toggle('unlocked', hasCompletedRound);
+        document.getElementById('badge3').classList.toggle('unlocked', maxLv >= 6);
+        document.getElementById('badge4').classList.toggle('unlocked', totalDays >= 3);
+        document.getElementById('badge5').classList.toggle('unlocked', bestScore >= 500);
+
+        var tbody = document.getElementById('historyTableBody');
+        tbody.innerHTML = '';
+        dates.slice(0, 14).forEach(function(d) {
+            var r = recordsObj[d];
+            var mins = Math.floor(r.seconds / 60);
+            var secs = r.seconds % 60;
+            var rounds = r.rounds || 0;
+            var tr = document.createElement('tr');
+            tr.innerHTML =
+                '<td>' + r.date + '</td>' +
+                '<td>' + mins + '分' + secs + '秒</td>' +
+                '<td><span class="status-tag ' + (rounds >= 1 ? 'done' : 'partial') + '">' + rounds + ' 轮</span></td>' +
+                '<td>第' + r.level + '关 / Lv.' + (r.maxSizeLevel || 2) + '</td>' +
+                '<td>' + r.score + '</td>';
+            tbody.appendChild(tr);
+        });
+    }
+
+    function exportCSV() {
+        saveTodayProgress();
+        var recordsObj = getStoredRecords();
+        var dates = Object.keys(recordsObj).sort().reverse();
+
+        var csv = '\uFEFF日期,累计训练时长(秒),累计分钟,完成轮数,最高关卡,最细视标等级,当日得分\n';
+        dates.forEach(function(d) {
+            var r = recordsObj[d];
+            var mins = (r.seconds / 60).toFixed(1);
+            csv += r.date + ',' + r.seconds + ',' + mins + ',' + (r.rounds || 0) + ',' + r.level + ',Lv.' + (r.maxSizeLevel || 2) + ',' + r.score + '\n';
+        });
+
+        var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = '儿童弱视训练打卡记录_' + getTodayStr() + '.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+
+    function clearHistory() {
+        if (confirm('确定要清空本机保存的所有历史打卡记录吗？')) {
+            try {
+                window.localStorage.removeItem(STORAGE_KEY);
+                window.localStorage.removeItem(SESSION_STATE_KEY);
+            } catch (e) {}
+            memoryStore = {};
+            state.score = 0;
+            state.level = 1;
+            state.todayTotalSeconds = 0;
+            state.completedRounds = 0;
+            state.sessionSeconds = 0;
+            state.combo = 0;
+            state.lockStartTimestamp = 0;
+            state.lockUntilTimestamp = 0;
+            state.isLocked = false;
+            document.getElementById('lockOverlay').classList.remove('show');
+            document.getElementById('scoreVal').textContent = '0';
+            document.getElementById('levelVal').textContent = '1';
+            document.getElementById('comboVal').textContent = '0';
+            updateTimerUI();
+            renderCheckinModalData();
+        }
+    }
+
+    // 绑定所有 UI 事件
+    document.getElementById('sessionLimitSelect').addEventListener('change', function(e) {
+        var newLimit = parseInt(e.target.value, 10);
+        if (!isNaN(newLimit) && newLimit > 0) {
+            state.sessionLimitSeconds = newLimit;
+            persistSessionGuard();
+            updateTimerUI();
+            if (state.sessionSeconds >= state.sessionLimitSeconds && !state.isLocked) {
+                startRestLock(true);
+            }
+        }
+    });
+
+    document.getElementById('restDurationSelect').addEventListener('change', function(e) {
+        var newRest = parseInt(e.target.value, 10);
+        if (!isNaN(newRest) && newRest > 0) {
+            state.restDurationSeconds = newRest;
+            persistSessionGuard();
+        }
+    });
+
+    document.getElementById('btnParentSkipRest').addEventListener('click', handleParentSkipRest);
+    document.getElementById('btnLockOpenCheckin').addEventListener('click', openCheckinModal);
+
+    document.getElementById('modeTabs').addEventListener('click', function(e) {
+        var btn = e.target.closest('.tab-btn');
+        if (btn) {
+            switchMode(btn.getAttribute('data-mode'));
+        }
+    });
+
+    ['bgColorScheme', 'bgPattern', 'gratingFreq', 'gratingSpeed', 'targetSizeLevel', 'redAlpha', 'blueAlpha'].forEach(function(id) {
+        var el = document.getElementById(id);
+        el.addEventListener('input', updateSettings);
+        el.addEventListener('change', updateSettings);
+    });
+
+    document.getElementById('btnOpenCheckin').addEventListener('click', openCheckinModal);
+    document.getElementById('btnSaveCheckin').addEventListener('click', openCheckinModal);
+    document.getElementById('btnModalUpdate').addEventListener('click', openCheckinModal);
+    document.getElementById('btnCloseModal').addEventListener('click', closeCheckinModal);
+    document.getElementById('btnExportCsv').addEventListener('click', exportCSV);
+    document.getElementById('btnClearHistory').addEventListener('click', clearHistory);
+
+    canvas.addEventListener('mousedown', handlePointerDown);
+    canvas.addEventListener('mousemove', handlePointerMove);
+    canvas.addEventListener('touchstart', function(e) {
+        e.preventDefault();
+        handlePointerDown(e);
+    }, { passive: false });
+    canvas.addEventListener('touchmove', function(e) {
+        e.preventDefault();
+        handlePointerMove(e);
+    }, { passive: false });
+
+    // 初始化启动
+    loadProgressAndGuard();
+    resizeCanvas();
+    updateSettings();
+    requestAnimationFrame(updateAndDraw);
+})();
+</script>
+</body>
+</html>
